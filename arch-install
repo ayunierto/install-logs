@@ -1,0 +1,73 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+[[ $EUID -eq 0 ]] || { echo "Ejecuta como root"; exit 1; }
+
+ENV_FILE="$(dirname "${BASH_SOURCE[0]}")/arch.env"
+[[ -f "$ENV_FILE" ]] && source "$ENV_FILE"
+
+# === Configura tus variables (con valores por defecto) ===
+: "${EFI_PART:=/dev/nvme0n1p1}"
+: "${ROOT_PART:=/dev/nvme0n1p4}"
+: "${HOME_PART:=/dev/nvme0n1p6}"
+: "${MOUNTPOINT:=/mnt}"
+: "${HOSTNAME:=arch}"
+: "${USERNAME:=neo}"
+: "${TIMEZONE:=America/Lima}"
+: "${LOCALE_GENERATE:=en_US.UTF-8 UTF-8}"
+: "${LOCALE_LANG:=es_PE.UTF-8}"
+: "${BOOTLOADER_ID:=Arch}"
+: "${EXTRA_PKGS:=nano}"
+
+read -r -a EXTRA_PKGS_ARR <<< "$EXTRA_PKGS"
+
+for part in "$EFI_PART" "$ROOT_PART" "$HOME_PART"; do
+	[[ -b "$part" ]] || { echo "No existe dispositivo $part"; exit 1; }
+done
+
+echo "Esto BORRARÁ datos en: $ROOT_PART y $HOME_PART"
+read -rp "Escribe 'yes' para continuar: " CONFIRM
+[[ "$CONFIRM" == "yes" ]]
+
+# 1) Formatea sistemas de archivos
+mkfs.ext4 -F "$ROOT_PART"
+mkfs.ext4 -F "$HOME_PART"
+
+# 2) Monta
+mount "$ROOT_PART" "$MOUNTPOINT"
+mount --mkdir "$EFI_PART" "$MOUNTPOINT/boot/efi"
+mount --mkdir "$HOME_PART" "$MOUNTPOINT/home"
+
+# 3) Instala sistema base
+pacstrap -K "$MOUNTPOINT" base linux linux-firmware networkmanager "${EXTRA_PKGS_ARR[@]}"
+
+# 4) fstab
+genfstab -U "$MOUNTPOINT" >> "$MOUNTPOINT/etc/fstab"
+
+# 5) Configura dentro del chroot
+arch-chroot "$MOUNTPOINT" /bin/bash <<CHROOT
+set -euo pipefail
+
+ln -sf /usr/share/zoneinfo/$TIMEZONE /etc/localtime
+hwclock --systohc
+
+echo "$LOCALE_GENERATE" > /etc/locale.gen
+locale-gen
+echo "LANG=$LOCALE_LANG" > /etc/locale.conf
+
+echo "$HOSTNAME" > /etc/hostname
+
+pacman -S --noconfirm grub efibootmgr os-prober
+
+echo 'GRUB_DISABLE_OS_PROBER=false' >> /etc/default/grub
+os-prober
+
+grub-install --target=x86_64-efi --efi-directory=/boot/efi --bootloader-id="$BOOTLOADER_ID"
+grub-mkconfig -o /boot/grub/grub.cfg
+
+systemctl enable NetworkManager
+CHROOT
+
+# 6) Limpia y finaliza
+umount -R "$MOUNTPOINT"
+echo "Instalación terminada. Reinicia cuando quieras."
