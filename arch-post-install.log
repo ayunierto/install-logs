@@ -1,0 +1,37 @@
+Script started on 2026-01-03 21:31:28-05:00 [TERM="linux" TTY="/dev/tty1" COLUMNS="240" LINES="67"]
+[?2004h[root@arch ~]# P pacman -S sudo
+[?2004lwarning: sudo-1.9.17.p2-1 is up to date -- reinstalling
+[?25lresolving dependencies...
+looking for conflicting packages...
+
+Packages (1) sudo-1.9.17.p2-1
+
+Total Installed Size:  7.83 MiB
+Net Upgrade Size:      0.00 MiB
+
+:: Proceed with installation? [Y/n] [?25h
+[?25l(0/1) checking keys in keyring                                                                                                                   [----------------------------------------------------------------------------------------]   0%(1/1) checking keys in keyring                                                                                                                   [########################################################################################] 100%
+(0/1) checking package integrity                                                                                                                 [----------------------------------------------------------------------------------------]   0%(1/1) checking package integrity                                                                                                                 [########################################################################################] 100%
+(0/1) loading package files                                                                                                                      [----------------------------------------------------------------------------------------]   0%(1/1) loading package files                                                                                                                      [########################################################################################] 100%
+(0/1) checking for file conflicts                                                                                                                [----------------------------------------------------------------------------------------]   0%(1/1) checking for file conflicts                                                                                                                [########################################################################################] 100%
+(0/1) checking available disk space                                                                                                              [----------------------------------------------------------------------------------------]   0%(1/1) checking available disk space                                                                                                              [########################################################################################] 100%
+:: Processing package changes...
+(1/1) reinstalling sudo                                                                                                                          [----------------------------------------------------------------------------------------]   0%(1/1) reinstalling sudo                                                                                                                          [########################################################################################] 100%
+:: Running post-transaction hooks...
+(1/4) Reloading system manager configuration...
+(2/4) Restarting marked services...
+(3/4) Creating temporary files...
+(4/4) Arming ConditionNeedsUpdate...
+[?25h[?2004h[root@arch ~]# echo "%wheel ALL=(ALL:ALL) ALL" >> /etc/sudoers
+sudoers    sudoers.d/ 
+[root@arch ~]# echo "%wheel ALL=(ALL:ALL) ALL" >> /etc/sudoers
+[?2004l[?2004h[root@arch ~]# exit      sudo visdo  udo -c              echo ""T"e"s"t" "s"u"d"o" "c"o"n"d"[1P"f"i"g"
+[?2004lTest sudo config
+[?2004h[root@arch ~]# sudo vid sudo -c
+[?2004l/etc/sudoers: parsed OK
+[?2004h[root@arch ~]# sudo viduso    sudo
+[?2004lvisudo: no editor found (editor path = /usr/bin/vi)
+[?2004h[root@arch ~]# exit
+[?2004lexit
+
+Script done on 2026-01-03 21:35:00-05:00 [COMMAND_EXIT_CODE="1"]
